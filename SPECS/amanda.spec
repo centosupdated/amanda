@@ -10,7 +10,7 @@
 Summary: A network-capable tape backup solution
 Name: amanda
 Version: 3.3.3
-Release: 13%{?dist}
+Release: 17%{?dist}
 Source: http://downloads.sourceforge.net/amanda/amanda-%{version}.tar.gz
 Source1: amanda.crontab
 Source4: disklist
@@ -27,15 +27,14 @@ Patch6: amanda-3.2.0-config-dir.patch
 Patch10: amanda-3.3.1-stdio.patch
 Patch11: amanda-3.3.2-autogen.patch
 Patch12: amanda-common-makefile.patch
+Patch13: amanda-error-amrecover.patch
 
 License: BSD and GPLv3+ and GPLv2+ and GPLv2
 Group: Applications/System
 URL: http://www.amanda.org
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: automake autoconf libtool
-%if 0%{?fedora}
-BuildRequires: dump
-%endif
+BuildRequires: dump, xfsdump
 BuildRequires: gnuplot cups samba-client tar grep fileutils
 BuildRequires: gcc-c++ readline-devel
 BuildRequires: krb5-devel rsh openssh-clients ncompress mtx mt-st
@@ -108,10 +107,11 @@ server also needs to have the amanda-client package installed.
 %patch10 -p1 -b .stdio
 %patch11 -p1 -b .autogen
 %patch12 -p1 -b .common-makefile
+%patch13 -p1 -b .error-amrecover
 ./autogen
 
 %build
-export MAILER=/bin/mail CFLAGS="$RPM_OPT_FLAGS -fPIE -fstack-protector-strong" LDFLAGS=-pie
+export MAILER=/bin/mail CFLAGS="$RPM_OPT_FLAGS -fPIE -fstack-protector-strong -z relro -z now" LDFLAGS=-pie
 
 %configure --enable-shared \
            --disable-rpath \
@@ -473,6 +473,20 @@ rm -rf ${RPM_BUILD_ROOT}
 
 
 %changelog
+* Tue Aug 23 2016 Petr Hracek <phracek@redhat.com> - 3.3.3-17
+- Related: #1140321 Missing build dep on xfsdump
+
+* Tue Mar 15 2016 Petr Hracek <phracek@redhat.com> - 3.3.3-16
+- Fix bug error on amrecover tool for amanda backup server
+- Resolves: #1157463
+
+* Tue Mar 15 2016 Petr Hracek <phracek@redhat.com> - 3.3.3-15
+- Fixes PIE and RELRO check
+- Resolves: #1092359
+
+* Thu Feb 18 2016 Petr Hracek <phracek@redhat.com> - 3.3.3-14
+- Resolves: #1140321 Missing build dep on dump
+
 * Tue Mar 18 2014 Petr Hracek <phracek@redhat.com> - 3.3.3-13
 - Resolves: #881128 multilib conflicts
 
