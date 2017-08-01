@@ -10,7 +10,7 @@
 Summary: A network-capable tape backup solution
 Name: amanda
 Version: 3.3.3
-Release: 17%{?dist}
+Release: 18%{?dist}
 Source: http://downloads.sourceforge.net/amanda/amanda-%{version}.tar.gz
 Source1: amanda.crontab
 Source4: disklist
@@ -21,6 +21,8 @@ Source11: activate-devpay.1.gz
 Source12: killpgrp.8
 Source13: amanda-udp.socket
 Source14: amanda-udp.service
+Source15: kamanda.socket
+Source16: kamanda@.service
 Patch2: amanda-3.1.1-xattrs.patch
 Patch3: amanda-3.1.1-tcpport.patch
 Patch6: amanda-3.2.0-config-dir.patch
@@ -28,6 +30,9 @@ Patch10: amanda-3.3.1-stdio.patch
 Patch11: amanda-3.3.2-autogen.patch
 Patch12: amanda-common-makefile.patch
 Patch13: amanda-error-amrecover.patch
+Patch14: amanda-3.3.3-non-blocking-connection.patch
+Patch15: amanda-3.3.3-krb5.patch
+Patch16: amanda-3.3.3-decompress.patch
 
 License: BSD and GPLv3+ and GPLv2+ and GPLv2
 Group: Applications/System
@@ -108,6 +113,9 @@ server also needs to have the amanda-client package installed.
 %patch11 -p1 -b .autogen
 %patch12 -p1 -b .common-makefile
 %patch13 -p1 -b .error-amrecover
+%patch14 -p1 -b .non-blocking-connection
+%patch15 -p1 -b .krb5.patch
+%patch16 -p1 -b .decompression
 ./autogen
 
 %build
@@ -154,6 +162,8 @@ install -p -m 644 -D %{SOURCE9} %{buildroot}%{_unitdir}/amanda.socket
 install -p -m 644 -D %{SOURCE10} %{buildroot}%{_unitdir}/amanda@.service
 install -p -m 644 -D %{SOURCE13} %{buildroot}%{_unitdir}/amanda-udp.socket
 install -p -m 644 -D %{SOURCE14} %{buildroot}%{_unitdir}/amanda-udp.service
+install -p -m 644 -D %{SOURCE15} %{buildroot}%{_unitdir}/kamanda.socket
+install -p -m 644 -D %{SOURCE16} %{buildroot}%{_unitdir}/kamanda@.service
 install -D %{SOURCE11}  %{buildroot}/%{_mandir}/man1/activate-devpay.1.gz
 install -D %{SOURCE12}  %{buildroot}/%{_mandir}/man8/killpgrp.8
 
@@ -190,15 +200,18 @@ rm -rf ${RPM_BUILD_ROOT}
 /sbin/ldconfig
 %systemd_post amanda.socket
 %systemd_post amanda-udp.socket
+%systemd_post kamanda.socket
 
 %preun
 %systemd_preun amanda.socket
 %systemd_preun amanda-udp.socket
+%systemd_preun kamanda.socket
 
 %postun
 /sbin/ldconfig
 %systemd_postun_with_restart amanda.socket
 %systemd_postun_with_restart amanda-udp.socket
+%systemd_postun_with_restart kamanda.socket
 
 %post client -p /sbin/ldconfig
 
@@ -215,6 +228,8 @@ rm -rf ${RPM_BUILD_ROOT}
 %{_unitdir}/amanda.socket
 %{_unitdir}/amanda-udp.service
 %{_unitdir}/amanda-udp.socket
+%{_unitdir}/kamanda@.service
+%{_unitdir}/kamanda.socket
 
 
 %{_sbindir}/amandad
@@ -473,6 +488,11 @@ rm -rf ${RPM_BUILD_ROOT}
 
 
 %changelog
+* Tue Jan 24 2017 Josef Ridky <jridky@redhat.com> - 3.3.3-18
+- Resolves: #1286330 - set non-blocking connection
+- Resolves: #1299761 - fix amindex: invalid service
+- Resolves: #1306980 - fix problem with handling compressed files
+
 * Tue Aug 23 2016 Petr Hracek <phracek@redhat.com> - 3.3.3-17
 - Related: #1140321 Missing build dep on xfsdump
 
