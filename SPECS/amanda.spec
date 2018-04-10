@@ -10,7 +10,7 @@
 Summary: A network-capable tape backup solution
 Name: amanda
 Version: 3.3.3
-Release: 18%{?dist}
+Release: 20%{?dist}
 Source: http://downloads.sourceforge.net/amanda/amanda-%{version}.tar.gz
 Source1: amanda.crontab
 Source4: disklist
@@ -33,6 +33,8 @@ Patch13: amanda-error-amrecover.patch
 Patch14: amanda-3.3.3-non-blocking-connection.patch
 Patch15: amanda-3.3.3-krb5.patch
 Patch16: amanda-3.3.3-decompress.patch
+Patch17: amanda-3.3.3-non-blocking-connection-2.patch
+
 
 License: BSD and GPLv3+ and GPLv2+ and GPLv2
 Group: Applications/System
@@ -116,6 +118,7 @@ server also needs to have the amanda-client package installed.
 %patch14 -p1 -b .non-blocking-connection
 %patch15 -p1 -b .krb5.patch
 %patch16 -p1 -b .decompression
+%patch17 -p1 -b .non-blocking-connection-2
 ./autogen
 
 %build
@@ -488,6 +491,12 @@ rm -rf ${RPM_BUILD_ROOT}
 
 
 %changelog
+* Mon Jan 15 2018 Josef Ridky <jridky@redhat.com> - 3.3.3-20
+- Resolves: #1532425 - fix problem with non-blocking connection
+
+* Wed Aug 23 2017 Josef Ridky <jridky@redhat.com> - 3.3.3-19
+- Resolves: #1299761 - fix amindex: invalid service in amanda@.service file
+
 * Tue Jan 24 2017 Josef Ridky <jridky@redhat.com> - 3.3.3-18
 - Resolves: #1286330 - set non-blocking connection
 - Resolves: #1299761 - fix amindex: invalid service
