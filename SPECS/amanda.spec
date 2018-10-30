@@ -10,7 +10,7 @@
 Summary: A network-capable tape backup solution
 Name: amanda
 Version: 3.3.3
-Release: 20%{?dist}
+Release: 21%{?dist}
 Source: http://downloads.sourceforge.net/amanda/amanda-%{version}.tar.gz
 Source1: amanda.crontab
 Source4: disklist
@@ -34,6 +34,8 @@ Patch14: amanda-3.3.3-non-blocking-connection.patch
 Patch15: amanda-3.3.3-krb5.patch
 Patch16: amanda-3.3.3-decompress.patch
 Patch17: amanda-3.3.3-non-blocking-connection-2.patch
+Patch18: amanda-3.3.3-check-return.patch
+Patch19: amanda-3.3.3-local-security-gid.patch
 
 
 License: BSD and GPLv3+ and GPLv2+ and GPLv2
@@ -119,6 +121,8 @@ server also needs to have the amanda-client package installed.
 %patch15 -p1 -b .krb5.patch
 %patch16 -p1 -b .decompression
 %patch17 -p1 -b .non-blocking-connection-2
+%patch18 -p1 -b .check-return
+%patch19 -p1 -b .local-security-gid
 ./autogen
 
 %build
@@ -491,6 +495,10 @@ rm -rf ${RPM_BUILD_ROOT}
 
 
 %changelog
+* Tue Jun 19 2018 Josef Ridky <jridky@redhat.com> - 3.3.3-21
+- Resolves: #1417830 - check return value from setreuid method
+- Resolves: #1423040 - fix local authentication issue
+
 * Mon Jan 15 2018 Josef Ridky <jridky@redhat.com> - 3.3.3-20
 - Resolves: #1532425 - fix problem with non-blocking connection
 
