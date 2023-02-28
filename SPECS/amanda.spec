@@ -10,7 +10,7 @@
 Summary:       A network-capable tape backup solution
 Name:          amanda
 Version:       3.5.1
-Release:       13%{?dist}
+Release:       14%{?dist}
 Source:        http://downloads.sourceforge.net/amanda/amanda-%{version}.tar.gz
 Source1:       amanda.crontab
 Source4:       disklist
@@ -30,6 +30,9 @@ Patch3:        amanda-3.2.0-config-dir.patch
 Patch4:        amanda-3.4.5-no-xinetd.patch
 # Support tirpc
 Patch5:        patch-tirpc
+Patch20:       amanda-3.5.2-CVE-2022-37705.patch
+Patch21:       amanda-3.5.2-CVE-2022-37704.patch
+Patch22:       amanda-3.5.2-CVE-2022-37704-fixup.patch
 
 License:       BSD and GPLv3+ and GPLv2+ and GPLv2
 URL:           http://www.amanda.org
@@ -432,6 +435,13 @@ make check
 
 
 %changelog
+* Mon Feb 27 2023 Pavel Cahyna <pcahyna@redhat.com> - 3.5.1-14
+- Apply upstream patch for CVE-2022-37705
+- Apply upstream patch for CVE-2022-37704
+- Add my fixups for CVE-2022-37704 and CVE-2022-37705, the upstream changes broke
+  legitimate usage of xfsdump and tar, while leaving xfsdump and dump vulnerable.
+  One of the fixups submitted as PR205.
+
 * Thu Aug 02 2018 Vaclav Dolezal <vdolezal@redhat.com> - 3.5.1-13
 - fix permissions for log directory (#1572696)
 
